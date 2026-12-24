@@ -1,5 +1,7 @@
 # cccodroid
 
+> **Experimental browser setup:** run the original interface and gateway in a private GitHub Codespace. See [CCCodroid Cloud setup](cloud/README.md). Android remains the primary supported environment.
+
 **English** · [简体中文](README.zh-CN.md) · [Discord](https://discord.gg/jE6KW8kwpe) · [Discussions](https://github.com/greyoak111/cccodroid/discussions) · [Contributing](CONTRIBUTING.md)
 
 **A development launcher that runs Claude Code on Android phones.** No root, no custom ROM, no chroot / proot / VM.
