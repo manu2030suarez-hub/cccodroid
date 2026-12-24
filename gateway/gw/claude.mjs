@@ -398,13 +398,15 @@ export function claudeEnv(o = {}) {
   const other = p.id !== PROVIDER.id;
   const key = keyOf(p);
   const info = currentModelInfo(want, p);
-  const basePath = PREFIX ? [process.env.CCAPP_BIN && path.join(process.env.CCAPP_BIN, "..", "pre"), path.join(PREFIX, "bin"), path.join(CFG.home, ".cccodroid", "bin"), process.env.CCAPP_BIN, "/system/bin", "/system/xbin"].filter(Boolean).join(":") : [
-    path.join(PATHS.toolchain, "payload", "bin"),
-    // 开发端自己加的工具（python3/pip、java/javac/d8/apksigner、strace、adb…）：放在 tc.tar 之外，启动重新部署时不会被冲掉
-    path.join(CFG.runtime, "..", "devbin"),
-    path.join(CFG.runtime, "node"),
-    "/system/bin", "/system/xbin",
-  ].join(":");
+  const basePath = process.env.CCAPP_NATIVE_CLAUDE === "1"
+    ? [path.join(CFG.runtime, "bin"), process.env.PATH].filter(Boolean).join(":")
+    : PREFIX ? [process.env.CCAPP_BIN && path.join(process.env.CCAPP_BIN, "..", "pre"), path.join(PREFIX, "bin"), path.join(CFG.home, ".cccodroid", "bin"), process.env.CCAPP_BIN, "/system/bin", "/system/xbin"].filter(Boolean).join(":") : [
+      path.join(PATHS.toolchain, "payload", "bin"),
+      // 开发端自己加的工具（python3/pip、java/javac/d8/apksigner、strace、adb…）：放在 tc.tar 之外，启动重新部署时不会被冲掉
+      path.join(CFG.runtime, "..", "devbin"),
+      path.join(CFG.runtime, "node"),
+      "/system/bin", "/system/xbin",
+    ].join(":");
   const loaderBin = ensureLoaderBin(process.env);
   const env = {
     ...process.env,
@@ -586,6 +588,9 @@ export function enosysRun() {
 }
 /** 拉起 claude 的 [程序, 参数]：开着「静态程序兼容」就外面套一层监督器（跟进模式） */
 export function claudeCmd(extra) {
+  // Codespaces/Linux：使用官方安装的 Claude Code CLI，不经过 Android 的 glibc loader。
+  // El modo nativo solo se activa explícitamente en el entorno cloud; el APK conserva el camino original.
+  if (process.env.CCAPP_NATIVE_CLAUDE === "1") return [PATHS.claude, sealArgv(extra)];
   // 发行版：开会话的一律加封口（--setting-sources "" 等，见 edition.mjs）。所有起 claude 的地方都经这里，别处不许自己拼
   const argv = claudeArgv(sealArgv(extra));
   const er = SETTINGS.staticCompat !== false ? enosysRun() : "";
