@@ -1,0 +1,15 @@
+{
+  "name": "CCCodroid Cloud",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "npm install --global @anthropic-ai/claude-code",
+  "postStartCommand": "bash cloud/start.sh",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "CCCodroid Web",
+      "onAutoForward": "openBrowser",
+      "visibility": "private"
+    }
+  },
+  "remoteUser": "node"
+}
