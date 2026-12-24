@@ -1,0 +1,39 @@
+name: cloud-check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cloud/**"
+      - ".devcontainer/**"
+      - "gateway/gw/config.mjs"
+      - "gateway/gw/claude.mjs"
+      - ".github/workflows/cloud-check.yml"
+  pull_request:
+    paths:
+      - "cloud/**"
+      - ".devcontainer/**"
+      - "gateway/gw/config.mjs"
+      - "gateway/gw/claude.mjs"
+      - ".github/workflows/cloud-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check cloud/web-proxy.mjs
+          node --check gateway/gw/config.mjs
+          node --check gateway/gw/claude.mjs
+      - name: Check startup script and devcontainer
+        run: |
+          bash -n cloud/start.sh
+          node -e "JSON.parse(require('node:fs').readFileSync('.devcontainer/devcontainer.json', 'utf8'))"
